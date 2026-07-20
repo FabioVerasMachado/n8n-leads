@@ -1,0 +1,119 @@
+{
+  "name": "Dashboard-Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.all().map(item => item.json);\n\n// Estatísticas\nconst total = dados.length;\nconst processados = dados.filter(l => l.status === 'processado').length;\nconst pendentes = dados.filter(l => l.status === 'pendente' || l.status === 'novo').length;\nconst altos = dados.filter(l => parseFloat(l.budget) >= 1000).length;\nconst baixos = dados.filter(l => parseFloat(l.budget) < 1000 && parseFloat(l.budget) > 0).length;\nconst totalBudget = dados.reduce((sum, l) => sum + parseFloat(l.budget || 0), 0);\n\nlet html = `\n<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <title>📊 Dashboard - Leads</title>\n    <style>\n        * { margin: 0; padding: 0; box-sizing: border-box; }\n        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; padding: 20px; }\n        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }\n        h1 { color: #1a1a2e; margin-bottom: 5px; font-size: 28px; }\n        .subtitle { color: #666; margin-bottom: 20px; }\n        \n        /* Cards */\n        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }\n        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; border-left: 4px solid #2c3e50; }\n        .stat-card .numero { font-size: 24px; font-weight: bold; color: #2c3e50; }\n        .stat-card .label { font-size: 12px; color: #888; text-transform: uppercase; }\n        .stat-card.processados { border-left-color: #27ae60; }\n        .stat-card.pendentes { border-left-color: #f39c12; }\n        .stat-card.altos { border-left-color: #27ae60; }\n        .stat-card.baixos { border-left-color: #e74c3c; }\n        .stat-card.budget-total { border-left-color: #3498db; }\n\n        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }\n        th { background: #2c3e50; color: white; padding: 12px; text-align: left; font-weight: 600; }\n        td { padding: 10px 12px; border-bottom: 1px solid #eee; }\n        tr:hover { background: #f8f9fa; }\n\n        .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }\n        .badge.alto { background: #d4edda; color: #155724; }\n        .badge.baixo { background: #f8d7da; color: #721c24; }\n        .badge.processado { background: #d1ecf1; color: #0c5460; }\n        .badge.pendente { background: #fff3cd; color: #856404; }\n        .badge.novo { background: #e2e3e5; color: #383d41; }\n\n        .btn-print { background: #2c3e50; color: white; border: none; padding: 10px 30px; border-radius: 8px; font-size: 16px; cursor: pointer; margin: 20px 0; transition: background 0.3s; }\n        .btn-print:hover { background: #1a252f; }\n\n        .mensagem-cell { max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }\n        .mensagem-cell:hover { white-space: normal; overflow: visible; background: white; position: relative; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.15); padding: 8px; border-radius: 4px; }\n\n        .footer { text-align: center; margin-top: 20px; color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 15px; }\n\n        @media print { .btn-print { display: none; } body { background: white; padding: 0; } .container { box-shadow: none; padding: 20px; } }\n    </style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>📊 Dashboard - Leads</h1>\n    <p class=\"subtitle\">Gerado em: ${new Date().toLocaleString('pt-BR')}</p>\n\n    <div class=\"stats\">\n        <div class=\"stat-card\"><div class=\"numero\">${total}</div><div class=\"label\">Total Leads</div></div>\n        <div class=\"stat-card processados\"><div class=\"numero\">${processados}</div><div class=\"label\">Processados</div></div>\n        <div class=\"stat-card pendentes\"><div class=\"numero\">${pendentes}</div><div class=\"label\">Pendentes</div></div>\n        <div class=\"stat-card altos\"><div class=\"numero\">${altos}</div><div class=\"label\">Budget ≥ R$ 1.000</div></div>\n        <div class=\"stat-card baixos\"><div class=\"numero\">${baixos}</div><div class=\"label\">Budget < R$ 1.000</div></div>\n        <div class=\"stat-card budget-total\"><div class=\"numero\">R$ ${totalBudget.toFixed(2)}</div><div class=\"label\">Total Budget</div></div>\n    </div>\n\n    <button class=\"btn-print\" onclick=\"window.print()\">🖨️ Imprimir Relatório</button>\n\n    <table>\n        <thead>\n            <tr>\n                <th>ID</th>\n                <th>Nome</th>\n                <th>Email</th>\n                <th>Budget</th>\n                <th>Status</th>\n                <th>Mensagem</th>\n                <th>Resposta IA</th>\n                <th>Data</th>\n            </tr>\n        </thead>\n        <tbody>\n`;\n\ndados.forEach(lead => {\n    const budgetVal = parseFloat(lead.budget) || 0;\n    const budgetClass = budgetVal >= 1000 ? 'alto' : 'baixo';\n    const budgetLabel = budgetVal >= 1000 ? '💰 Alto' : '💸 Baixo';\n    const status = lead.status || 'novo';\n    const statusClass = status === 'processado' ? 'processado' : status === 'pendente' ? 'pendente' : 'novo';\n    const statusLabel = status === 'processado' ? '✅ Processado' : status === 'pendente' ? '⏳ Pendente' : '🆕 Novo';\n    const dataFormatada = lead.data_processamento ? new Date(lead.data_processamento).toLocaleDateString('pt-BR') : (lead.created_at ? new Date(lead.created_at).toLocaleDateString('pt-BR') : '-');\n    const resposta = lead.mensagem_personalizada || '-';\n\n    html += `\n        <tr>\n            <td>${lead.id}</td>\n            <td><strong>${lead.nome || '-'}</strong></td>\n            <td>${lead.email || '-'}</td>\n            <td><span class=\"badge ${budgetClass}\">R$ ${budgetVal.toFixed(2)} ${budgetLabel}</span></td>\n            <td><span class=\"badge ${statusClass}\">${statusLabel}</span></td>\n            <td class=\"mensagem-cell\" title=\"${lead.mensagem || ''}\">${lead.mensagem || '-'}</td>\n            <td class=\"mensagem-cell\" title=\"${resposta}\">${resposta.length > 60 ? resposta.substring(0, 60) + '...' : resposta}</td>\n            <td>${dataFormatada}</td>\n        </tr>\n    `;\n});\n\nhtml += `\n        </tbody>\n    </table>\n    <div class=\"footer\">Relatório gerado automaticamente pelo n8n • ${new Date().toLocaleString('pt-BR')}</div>\n</div>\n</body>\n</html>\n`;\n\nreturn { html: html };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -752,
+        416
+      ],
+      "id": "4f47bca1-5517-4313-877f-649c13cdbeef",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "path": "/dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1120,
+        416
+      ],
+      "id": "29b00006-8494-4ae6-b861-2f30e04ba53b",
+      "name": "Webhook",
+      "webhookId": "0b2942b4-2bcf-496a-979e-03a3a59d5dcf"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nome, email, budget, mensagem, mensagem_personalizada, status, data_processamento, created_at \nFROM leads \nORDER BY id DESC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -928,
+        416
+      ],
+      "id": "ef0b1780-30ce-47f1-b7da-f035f5e6fcd9",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "2eULRUSrg962XXPN",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -576,
+        416
+      ],
+      "id": "b226cf25-4893-4eea-9e64-f2fcc794259a",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2da3fce9-0992-4dd1-8c5c-d5511f3b79c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0600a424ebcc7315bca65fc46234c81f4c83b5630afc43a6a5dd7c811b6be7b1"
+  },
+  "nodeGroups": [],
+  "id": "9Wh2u1ihZY19nVnL",
+  "tags": []
+}

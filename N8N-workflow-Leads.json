@@ -1,0 +1,554 @@
+{
+  "name": "My workflow-Lead",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "MasterClass Form",
+        "formDescription": "Preencha esse formulario para participar da MasterClass",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "100"
+                  },
+                  {
+                    "option": "200"
+                  },
+                  {
+                    "option": "500"
+                  },
+                  {
+                    "option": "1000"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Mensagem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -832,
+        -16
+      ],
+      "id": "99799fdf-cf00-40f8-8412-348ffb8d36e2",
+      "name": "On form submission",
+      "webhookId": "bdd4759a-9fb7-4c5c-ac74-31c780eba907"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "leads",
+          "mode": "list",
+          "cachedResultName": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "budget": "={{ $json.Budget }}",
+            "nome": "={{ $json.Nome }}",
+            "email": "={{ $json.Email }}",
+            "mensagem": "={{ $json.Mensagem }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mensagem_personalizada",
+              "displayName": "mensagem_personalizada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_processamento",
+              "displayName": "data_processamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -576,
+        -16
+      ],
+      "id": "a1b20897-b578-4d6c-9aae-7fab8968b9f3",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "2eULRUSrg962XXPN",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Informacoes do lead:\n\nid:{{ $('Insert rows in a table').item.json.id }}\nNome:{{ $('Insert rows in a table').item.json.nome }}\n\nBudget:{{ $('Insert rows in a table').item.json.budget }}\n\nMensagem:{{ $('Insert rows in a table').item.json.mensagem }}\n\n",
+        "options": {
+          "systemMessage": "Você é um assistente de vendas. Sua função é analisar a mensagem do lead e gerar uma resposta personalizada.\n\nRegras:\n- Se o budget for maior ou igual a R$ 1000, gere uma mensagem convidando para a Masterclass.\n- Se o budget for menor que R$ 1000, agradeça educadamente e informe que o orçamento não se enquadra.\n\nIMPORTANTE: Responda APENAS com a mensagem personalizada, sem JSON, sem markdown, sem formatação de código, sem texto adicional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        -16
+      ],
+      "id": "a5d7a181-ab2c-490a-95bc-189a03baeed2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        176
+      ],
+      "id": "da56e526-ca83-4e91-b5c9-b7d3b27cf677",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "5FvEyMcbAGtApMYb",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Dados que seriam enviados por e-mail\nconst emailSimulado = {\n  para: item.email || 'email@teste.com',\n  assunto: `Resposta Masterclass - ${item.nome}`,\n  mensagem: item.resposta_ia || 'Mensagem gerada pela IA',\n  enviado_em: new Date().toISOString(),\n  status: 'simulado (email não enviado real)'\n};\n\n// Log para verificação\nconsole.log('📧 E-MAIL SIMULADO:');\nconsole.log(`Para: ${emailSimulado.para}`);\nconsole.log(`Assunto: ${emailSimulado.assunto}`);\nconsole.log(`Mensagem: ${emailSimulado.mensagem.substring(0, 200)}...`);\n\nreturn {\n  ...item,\n  email_simulado: emailSimulado,\n  fluxo_completo: true\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        -16
+      ],
+      "id": "98ef0b41-321b-4408-9955-b9175100eb06",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "kjeXCr2ShrkcEU3Z",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "/projects/2Zo58OI6ujRm1LkC/datatables/kjeXCr2ShrkcEU3Z"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $json.nome }}",
+            "email": "={{ $json.email }}",
+            "Budget": "={{ $json.budget }}",
+            "Mensagem": "={{ $json.mensagem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensagem",
+              "displayName": "Mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "optimizeBulk": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        -16
+      ],
+      "id": "fb675b06-c3c4-4715-abf1-c929eaf9fb34",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "leads",
+          "mode": "list",
+          "cachedResultName": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "budget": 0,
+            "id": "={{ $('Insert rows in a table').item.json.id }}",
+            "mensagem_personalizada": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mensagem_personalizada",
+              "displayName": "mensagem_personalizada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_processamento",
+              "displayName": "data_processamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        352,
+        -16
+      ],
+      "id": "bcca3520-6101-45b1-aaa9-365f9c655d10",
+      "name": "Update rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "2eULRUSrg962XXPN",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Se já tiver o campo correto, usar ele\nif (item.mensagem_personalizada) {\n  return {\n    id: item.id,\n    mensagem_personalizada: item.mensagem_personalizada\n  };\n}\n\n// Pegar a resposta do agente\nlet resposta = item.output || item.mensagem || '';\n\n// Se for string, usar diretamente (já está limpa)\nif (typeof resposta === 'string') {\n  // Remover formatação indesejada\n  resposta = resposta.replace(/```json/g, '').replace(/```/g, '').trim();\n}\n\n// Tentar obter o id de algum lugar\nconst id = item.id || item.ID || item.lead_id || $('Insert rows in a table').item.json.id;\n\nif (!id) {\n  throw new Error('ID do lead não encontrado!');\n}\n\nreturn {\n  id: id,\n  mensagem_personalizada: resposta\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -16
+      ],
+      "id": "7fd25ad4-e0f7-4fe3-b5b4-e4b7ceac26a0",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1b2c74e9-a5de-43fe-8d16-7e0f8ff79a04",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0600a424ebcc7315bca65fc46234c81f4c83b5630afc43a6a5dd7c811b6be7b1"
+  },
+  "nodeGroups": [],
+  "id": "SdMqN2ceDrWPflFE",
+  "tags": []
+}

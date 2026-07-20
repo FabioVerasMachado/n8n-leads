@@ -1,0 +1,87 @@
+# values.yaml - Configuração otimizada para n8n com PostgreSQL
+
+# Número de réplicas do n8n (apenas 1 para economizar recursos)
+replicaCount: 1
+
+# Configuração do n8n
+config:
+  database:
+    type: postgresdb
+    postgresdb:
+      host: meu-n8n-postgresql
+      database: n8n
+      user: n8n_user
+      port: 5432
+      ssl: false
+  encryptionKey: "minha-chave-de-criptografia-muito-segura-32bytes"
+
+# Credenciais do banco de dados
+secret:
+  database:
+    postgresdb:
+      password: "senha-segura-postgres-123"
+
+# Configuração do PostgreSQL
+postgresql:
+  enabled: true
+  image:
+    tag: "15"
+  auth:
+    postgresPassword: "senha-root-segura-123"
+    database: n8n
+    username: n8n_user
+    password: "senha-segura-postgres-123"
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+      limits:
+        memory: "512Mi"
+        cpu: "200m"
+
+# Persistência para o n8n
+persistence:
+  enabled: true
+  size: 1Gi
+
+# Serviço
+service:
+  type: NodePort
+  port: 5678
+  nodePort: 31567
+
+# Task Runners (desabilitado para economizar recursos)
+taskRunners:
+  enabled: false
+
+# Probes com mais tempo de inicialização
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 120
+  periodSeconds: 10
+  failureThreshold: 60
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 300
+  periodSeconds: 30
+  failureThreshold: 10
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 120
+  periodSeconds: 10
+  failureThreshold: 10
+
+# Recursos do n8n (AUMENTADOS)
+resources:
+  requests:
+    memory: "512Mi"    # Antes: 256Mi
+    cpu: "250m"        # Antes: 100m
+  limits:
+    memory: "1Gi"      # Antes: 512Mi
+    cpu: "500m"        # Antes: 200m
