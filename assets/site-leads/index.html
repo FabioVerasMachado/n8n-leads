@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>📊 Leads - Site</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Leads - Masterclass</h1>
+
+        <!-- Formulário -->
+        <div class="form-section">
+            <h2>Novo Lead</h2>
+            <form id="leadForm">
+                <input type="text" id="nome" placeholder="Nome" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <select id="budget">
+                    <option value="100">R$ 100</option>
+                    <option value="200">R$ 200</option>
+                    <option value="500">R$ 500</option>
+                    <option value="1000">R$ 1000</option>
+                </select>
+                <textarea id="mensagem" placeholder="Mensagem"></textarea>
+                <button type="submit">Enviar</button>
+            </form>
+            <div id="formMessage"></div>
+        </div>
+
+        <!-- Tabela de Leads -->
+        <div class="table-section">
+            <h2>Leads Cadastrados</h2>
+            <table id="leadsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Budget</th>
+                        <th>Status</th>
+                        <th>Resposta IA</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
